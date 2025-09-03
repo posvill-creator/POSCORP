@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Curso: Administración para el Emprendimiento - CECATI 83</title>
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      line-height: 1.7;
+      color: #333;
+      background-image: url('https://images.unsplash.com/photo-1551836022-d5d88e9218df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1600');
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+    }
+
+    /* Overlay oscuro para mejorar legibilidad */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+    }
+
+    /* Animación de aparición al hacer scroll */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+    }
+
+    /* Header */
+    header {
+      background: #54092A;
+      color: white;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      box-shadow: 0 4px 12px rgba(84, 9, 42, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo {
+      width: 150px;
+      height: auto;
+      margin: 0 auto 0.8rem;
+      display: block;
+    }
+
+    @media (min-width: 768px) {
+      .logo {
+        width: 180px;
+      }
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    @media (min-width: 768px) {
+      header h1 {
+        font-size: 2rem;
+      }
+      header p {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 900px;
+      margin: 1.5rem auto;
+      padding: 0 1.2rem;
+    }
+
+    /* Sección principal */
+    .course-hero {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 1.8rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .course-hero h2 {
+      color: #54092A;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .course-hero p {
+      font-size: 1.05rem;
+      color: #444;
+      line-height: 1.7;
+    }
+
+    @media (min-width: 768px) {
+      .course-hero {
+        padding: 2.5rem;
+      }
+      .course-hero h2 {
+        font-size: 1.9rem;
+      }
+      .course-hero p {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* Temario */
+    .syllabus {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 1.8rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      margin-bottom: 2rem;
+    }
+
+    .syllabus h3 {
+      color: #54092A;
+      text-align: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    @media (min-width: 768px) {
+      .syllabus h3 {
+        font-size: 1.6rem;
+      }
+      .syllabus {
+        padding: 2rem;
+      }
+    }
+
+    .syllabus ol {
+      counter-reset: section;
+      list-style-type: none;
+    }
+
+    .syllabus ol > li {
+      counter-increment: section;
+      font-weight: bold;
+      margin-bottom: 0.8rem;
+      color: #54092A;
+    }
+
+    .syllabus ol > li::before {
+      content: counter(section) ". ";
+      background: #54092A;
+      color: white;
+      padding: 0.1rem 0.5rem;
+      border-radius: 6px;
+      margin-right: 0.6rem;
+    }
+
+    .syllabus ul {
+      padding-left: 1.4rem;
+      margin: 0.6rem 0;
+    }
+
+    .syllabus ul li {
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .syllabus ul li::before {
+      content: "•";
+      color: #54092A;
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+
+    /* Botón de inscripción */
+    .btn {
+      display: block;
+      width: 100%;
+      max-width: 260px;
+      margin: 2rem auto;
+      text-align: center;
+      background: #54092A;
+      color: white;
+      padding: 0.9rem 1.2rem;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1.05rem;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: #3a061e;
+    }
+
+    /* Contacto */
+    .contact {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      margin-bottom: 2rem;
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .contact a {
+      color: #54092A;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .contact a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(58, 6, 30, 0.9);
+      color: #ddd;
+      font-size: 0.9rem;
+    }
+
+    footer p {
+      margin: 0.4rem 0;
+    }
+
+    /* Ajustes móviles */
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 1rem;
+      }
+      .course-hero,
+      .syllabus,
+      .contact {
+        padding: 1.4rem;
+      }
+      .course-hero h2 {
+        font-size: 1.4rem;
+      }
+      .btn {
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="fade-in">
+    <!-- Logo CECATI 83 en blanco -->
+
+    <h1>CECATI 83</h1>
+    <p>Formación técnica para el desarrollo productivo</p>
+  </header>
+
+  <div class="container">
+    <!-- Hero: Descripción del curso -->
+    <section class="course-hero fade-in">
+      <h2>Administración para el Emprendimiento</h2>
+      <p>
+        Al finalizar este curso, la persona estudiante será capaz de adquirir los conocimientos básicos para administrar y controlar los recursos materiales, económicos y de capital humano, así como conocer el mercado al que se dirige para el emprendimiento de su negocio, propiciando un servicio de calidad.
+      </p>
+    </section>
+
+    <!-- Información de contacto -->
+    <section class="contact fade-in">
+      <strong>Contáctanos:</strong><br>
+      📞 <a href="tel:+526461748130">646 174 8130</a> | 
+      <a href="tel:+526461748838">646 174 8838</a><br>
+      ✉️ <a href="mailto:cecati83.vinc@dgcft.sems.gob.mx">cecati83.vinc@dgcft.sems.gob.mx</a><br>
+      ✉️ <a href="mailto:cecati83.cap@dgcft.sems.gob.mx">cecati83.cap@dgcft.sems.gob.mx</a><br>
+      📘 <a href="https://www.facebook.com/cecati.83.ensenada" target="_blank">Síguenos en Facebook</a>
+    </section>
+
+    <!-- Temario -->
+    <section class="syllabus fade-in">
+      <h3>Temario del Curso</h3>
+      <ol>
+        <li>
+          Conceptos y elementos de la Administración de Negocios
+          <ul>
+            <li>¿Qué es la administración de negocios?</li>
+            <li>Importancia de la administración</li>
+            <li>Proceso administrativo</li>
+            <li>Concepto y tipos de emprendimiento</li>
+          </ul>
+        </li>
+        <li>
+          1.1 Planeación y sus elementos
+          <ul>
+            <li>Misión</li>
+            <li>Visión</li>
+            <li>Objetivos</li>
+            <li>Estrategias</li>
+            <li>Políticas</li>
+          </ul>
+        </li>
+        <li>
+          2. Estructura organizacional
+          <ul>
+            <li>Principales funciones en una empresa</li>
+            <li>División de trabajo</li>
+            <li>Organigrama estructural</li>
+            <li>Modelo de negocio CANVAS</li>
+          </ul>
+        </li>
+        <li>
+          2.1 Desarrollo de recursos humanos
+          <ul>
+            <li>Análisis y descripción de puestos</li>
+            <li>Reclutamiento, selección y contratación</li>
+            <li>Programa de inducción</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Botón de inscripción -->
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSckR3f5k6T43gxUWCrJM8NdIv1SRQdgVGpEueD0LL4AyVMjdQ/formResponse" 
+       target="_blank" 
+       class="btn fade-in">
+      Inscríbete Ahora
+    </a>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 CECATI 83 - Todos los derechos reservados</p>
+    <p>Ensenada, Baja California, México</p>
+  </footer>
+
+  <!-- Animaciones al hacer scroll -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const elements = document.querySelectorAll('.fade-in');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = 1;
+          }
+        });
+      }, { threshold: 0.1 });
+
+      elements.forEach(el => {
+        el.style.opacity = 0;
+        el.style.transition = 'opacity 1s ease, transform 1s ease';
+        observer.observe(el);
+      });
+    });
+  </script>
+
+</body>
+</html>
