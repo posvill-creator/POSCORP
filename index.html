@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magellan 9800i - Control Tool</title>
+  <style>
+    :root {
+      --primary: #0078d4;
+      --success: #107c10;
+      --danger: #d13438;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      padding: 28px 32px;
+      width: 100%;
+      max-width: 560px;
+      margin-top: 30px;
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .row label {
+      font-weight: 600;
+      min-width: 100px;
+      font-size: 0.92rem;
+    }
+
+    select, input[type="text"] {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin-bottom: 16px;
+      background: #f8f9fa;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .param-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .param-item label {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: #555;
+      min-width: auto;
+    }
+
+    .param-item select {
+      width: 100%;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover:not(:disabled) { background: #106ebe; }
+
+    .btn-secondary { background: #e4e4e4; color: #333; }
+    .btn-secondary:hover:not(:disabled) { background: #d0d0d0; }
+
+    .btn-reset {
+      background: var(--danger);
+      color: white;
+      width: 100%;
+      padding: 13px;
+      font-size: 1.05rem;
+      margin-top: 6px;
+    }
+    .btn-reset:hover:not(:disabled) { background: #a80000; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-cmd {
+      background: #f0f0f0;
+      border: 1px solid #ccc;
+      color: #333;
+      padding: 11px 8px;
+    }
+    .btn-cmd:hover:not(:disabled) {
+      background: #e0e0e0;
+      border-color: #999;
+    }
+
+    .custom-cmd {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .custom-cmd h3 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      color: #444;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 11px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #f0f0f0;
+      border-left: 4px solid #999;
+    }
+    .status.ok { background: #e6f4ea; border-left-color: var(--success); color: #0b6a0b; }
+    .status.error { background: #fde7e9; border-left-color: var(--danger); color: #a80000; }
+    .status.info { background: #e7f3ff; border-left-color: var(--primary); color: #004578; }
+
+    .log-box {
+      margin-top: 16px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border-radius: 8px;
+      padding: 12px 14px;
+      height: 190px;
+      overflow-y: auto;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .log-box .sent { color: #4ec9b0; }
+    .log-box .recv { color: #ce9178; }
+    .log-box .sys { color: #9cdcfe; }
+
+    .note {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: #777;
+      line-height: 1.4;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin: 0 0 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Magellan 9800i Control</h1>
+    <div class="subtitle">Control por puerto Host · Web Serial API</div>
+
+    <!-- Parámetros serie -->
+    <p class="section-title">Configuración del puerto (antes de conectar)</p>
+    <div class="params-grid">
+      <div class="param-item">
+        <label for="baudRate">Baud Rate</label>
+        <select id="baudRate">
+          <option value="9600" selected>9600 (recomendado)</option>
+          <option value="1200">1200</option>
+          <option value="2400">2400</option>
+          <option value="4800">4800</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200">115200</option>
+        </select>
+      </div>
+
+      <div class="param-item">
+        <label for="dataBits">Data Bits (Data Size)</label>
+        <select id="dataBits">
+          <option value="8" selected>8</option>
+          <option value="7">7</option>
+        </select>
+      </div>
+
+      <div class="param-item">
+        <label for="parity">Parity</label>
+        <select id="parity">
+          <option value="none" selected>None</option>
+          <option value="even">Even</option>
+          <option value="odd">Odd</option>
+        </select>
+      </div>
+
+      <div class="param-item">
+        <label for="stopBits">Stop Bits</label>
+        <select id="stopBits">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="btnConnect" class="btn-primary">Conectar puerto</button>
+      <button id="btnDisconnect" class="btn-secondary" disabled>Desconectar</button>
+    </div>
+
+    <!-- Botón principal de Reset -->
+    <button id="btnReset" class="btn-reset" disabled>REINICIAR ESCÁNER (R)</button>
+
+    <!-- Comandos rápidos -->
+    <div class="btn-grid">
+      <button class="btn-cmd" data-cmd="E" disabled>Enable (E)</button>
+      <button class="btn-cmd" data-cmd="D" disabled>Disable (D)</button>
+      <button class="btn-cmd" data-cmd="B" disabled>Beep (B)</button>
+      <button class="btn-cmd" data-cmd="i" disabled>Identificación (i)</button>
+      <button class="btn-cmd" data-cmd="h" disabled>Health (h)</button>
+      <button class="btn-cmd" data-cmd="s" disabled>Status (s)</button>
+    </div>
+
+    <!-- Comando personalizado -->
+    <div class="custom-cmd">
+      <h3>Comando personalizado</h3>
+      <div class="row">
+        <input type="text" id="customCommand" placeholder="Escribe el comando (ej: R, E, i...)" disabled>
+        <button id="btnSendCustom" class="btn-primary" disabled>Enviar</button>
+      </div>
+    </div>
+
+    <div id="status" class="status info">
+      Configura los parámetros y conecta el puerto serie...
+    </div>
+
+    <div class="log-box" id="log">
+      <div class="sys">=== Magellan 9800i Control Tool ===</div>
+      <div class="sys">Configura Baud / Data Bits / Parity / Stop Bits y conecta.</div>
+    </div>
+
+    <div class="note">
+      • Solo funciona en <strong>Chrome</strong> o <strong>Edge</strong> (HTTPS o localhost)<br>
+      • El escáner debe estar en modo <strong>USB-COM</strong> o <strong>RS-232</strong><br>
+      • Valores típicos Magellan: <strong>9600, 8, None, 1</strong>
+    </div>
+  </div>
+
+  <script>
+    let port = null;
+    let reader = null;
+    let writer = null;
+    let keepReading = false;
+
+    const btnConnect = document.getElementById('btnConnect');
+    const btnDisconnect = document.getElementById('btnDisconnect');
+    const btnReset = document.getElementById('btnReset');
+    const btnSendCustom = document.getElementById('btnSendCustom');
+    const customCommand = document.getElementById('customCommand');
+    const statusEl = document.getElementById('status');
+    const baudSelect = document.getElementById('baudRate');
+    const dataBitsSelect = document.getElementById('dataBits');
+    const paritySelect = document.getElementById('parity');
+    const stopBitsSelect = document.getElementById('stopBits');
+    const logEl = document.getElementById('log');
+    const cmdButtons = document.querySelectorAll('.btn-cmd');
+
+    function setStatus(msg, type = 'info') {
+      statusEl.textContent = msg;
+      statusEl.className = 'status ' + type;
+    }
+
+    function log(text, type = 'sys') {
+      const line = document.createElement('div');
+      line.className = type;
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setConnected(state) {
+      btnConnect.disabled = state;
+      btnDisconnect.disabled = !state;
+      btnReset.disabled = !state;
+      baudSelect.disabled = state;
+      dataBitsSelect.disabled = state;
+      paritySelect.disabled = state;
+      stopBitsSelect.disabled = state;
+      cmdButtons.forEach(b => b.disabled = !state);
+      customCommand.disabled = !state;
+      btnSendCustom.disabled = !state;
+    }
+
+    if (!('serial' in navigator)) {
+      setStatus('Tu navegador no soporta Web Serial API. Usa Chrome o Edge.', 'error');
+      btnConnect.disabled = true;
+    }
+
+    // ===== CONECTAR =====
+    btnConnect.addEventListener('click', async () => {
+      try {
+        port = await navigator.serial.requestPort();
+
+        const baudRate = parseInt(baudSelect.value, 10);
+        const dataBits = parseInt(dataBitsSelect.value, 10);
+        const parity = paritySelect.value;       // "none" | "even" | "odd"
+        const stopBits = parseInt(stopBitsSelect.value, 10);
+
+        // Abrir puerto con todos los parámetros
+        await port.open({
+          baudRate: baudRate,
+          dataBits: dataBits,
+          parity: parity,
+          stopBits: stopBits,
+          flowControl: 'none'
+        });
+
+        // Writer
+        const textEncoder = new TextEncoderStream();
+        textEncoder.readable.pipeTo(port.writable);
+        writer = textEncoder.writable.getWriter();
+
+        // Reader
+        keepReading = true;
+        readLoop();
+
+        setConnected(true);
+
+        const configMsg = `${baudRate} baud, ${dataBits} data bits, parity=${parity}, ${stopBits} stop bit(s)`;
+        setStatus(`Conectado (${configMsg}). Listo para enviar comandos.`, 'ok');
+        log(`Puerto abierto → ${configMsg}`, 'sys');
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          setStatus('Error al conectar: ' + err.message, 'error');
+          log('Error conexión: ' + err.message, 'sys');
+        }
+      }
+    });
+
+    // ===== LECTURA CONTINUA =====
+    async function readLoop() {
+      const decoder = new TextDecoderStream();
+      port.readable.pipeTo(decoder.writable);
+      reader = decoder.readable.getReader();
+
+      try {
+        while (keepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            log('← Recibido: ' + value.trim(), 'recv');
+          }
+        }
+      } catch (err) {
+        if (keepReading) {
+          log('Error de lectura: ' + err.message, 'sys');
+        }
+      } finally {
+        if (reader) reader.releaseLock();
+      }
+    }
+
+    // ===== DESCONECTAR =====
+    btnDisconnect.addEventListener('click', async () => {
+      try {
+        keepReading = false;
+        if (reader) {
+          await reader.cancel().catch(() => {});
+          reader = null;
+        }
+        if (writer) {
+          await writer.close().catch(() => {});
+          writer = null;
+        }
+        if (port) {
+          await port.close().catch(() => {});
+          port = null;
+        }
+        setConnected(false);
+        setStatus('Puerto desconectado. Puedes cambiar los parámetros y volver a conectar.', 'info');
+        log('Puerto cerrado', 'sys');
+      } catch (err) {
+        setStatus('Error al desconectar: ' + err.message, 'error');
+      }
+    });
+
+    // ===== ENVIAR COMANDO =====
+    async function sendCommand(cmd, description) {
+      if (!writer) {
+        setStatus('No hay conexión activa.', 'error');
+        return;
+      }
+      if (!cmd) {
+        setStatus('Escribe un comando primero.', 'error');
+        return;
+      }
+      try {
+        await writer.write(cmd);
+        log(`→ Enviado: "${cmd}" (${description})`, 'sent');
+        setStatus(`Comando "${cmd}" enviado correctamente.`, 'ok');
+      } catch (err) {
+        setStatus('Error al enviar: ' + err.message, 'error');
+        log('Error envío: ' + err.message, 'sys');
+      }
+    }
+
+    // Botón Reset
+    btnReset.addEventListener('click', () => sendCommand('R', 'Reset Scanner'));
+
+    // Botones rápidos
+    cmdButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.dataset.cmd;
+        sendCommand(cmd, btn.textContent);
+      });
+    });
+
+    // Comando personalizado
+    btnSendCustom.addEventListener('click', () => {
+      const cmd = customCommand.value.trim();
+      sendCommand(cmd, 'Comando personalizado');
+    });
+
+    // Enviar con Enter
+    customCommand.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = customCommand.value.trim();
+        sendCommand(cmd, 'Comando personalizado');
+      }
+    });
+
+    // Limpiar al cerrar
+    window.addEventListener('beforeunload', async () => {
+      keepReading = false;
+      if (writer) await writer.close().catch(() => {});
+      if (port) await port.close().catch(() => {});
+    });
+  </script>
+</body>
+</html>
